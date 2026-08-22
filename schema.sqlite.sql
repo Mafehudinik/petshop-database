@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     company_id INTEGER NOT NULL,
     name TEXT NOT NULL,
+    cpf TEXT,
+    birthdate DATE,
     phone TEXT,
     whatsapp TEXT,
     email TEXT,
@@ -107,7 +109,7 @@ CREATE TABLE IF NOT EXISTS appointments (
     employee_id INTEGER,
     appointment_date DATE NOT NULL,
     appointment_time TIME NOT NULL,
-    status TEXT DEFAULT 'scheduled' CHECK(status IN ('scheduled', 'confirmed', 'in_progress', 'completed', 'cancelled')),
+    status TEXT DEFAULT 'scheduled' CHECK(status IN ('scheduled', 'confirmed', 'in_progress', 'completed', 'cancelled', 'pending')),
     notes TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -161,12 +163,14 @@ CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(company_id, created_at);
 CREATE TABLE IF NOT EXISTS sale_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sale_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL,
+    product_id INTEGER,
+    service_id INTEGER,
     quantity INTEGER NOT NULL,
     unit_price REAL NOT NULL,
     subtotal REAL NOT NULL,
     FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
 );
 
 -- Tabela de Movimentações de Estoque
@@ -242,6 +246,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 
 CREATE INDEX IF NOT EXISTS idx_notifications ON notifications(user_id, read_at);
 
+
 -- Tabela de Configurações de WhatsApp
 CREATE TABLE IF NOT EXISTS whatsapp_config (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -255,4 +260,53 @@ CREATE TABLE IF NOT EXISTS whatsapp_config (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+);
+
+-- Tabela de Fechamento de Caixa
+CREATE TABLE IF NOT EXISTS cash_registers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    opening_balance REAL,
+    closing_balance REAL,
+    total_sales REAL,
+    total_count INTEGER,
+    diff REAL,
+    notes TEXT,
+    closed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Tabela de Despesas
+CREATE TABLE IF NOT EXISTS expenses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER NOT NULL,
+    description TEXT NOT NULL,
+    amount REAL NOT NULL,
+    due_date DATE NOT NULL,
+    is_paid INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+);
+
+-- Tabela de Assinaturas (Clube Pet)
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_id INTEGER NOT NULL,
+    client_id INTEGER NOT NULL,
+    pet_id INTEGER NOT NULL,
+    plan_name TEXT NOT NULL,
+    monthly_price REAL NOT NULL,
+    total_services INTEGER NOT NULL,
+    used_services INTEGER DEFAULT 0,
+    cycle_start DATE NOT NULL,
+    cycle_end DATE NOT NULL,
+    active INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE,
+    FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
 );

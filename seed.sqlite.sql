@@ -6,7 +6,7 @@ INSERT INTO companies (name, cnpj, email, phone, address) VALUES
 
 -- Inserir usuário admin (senha: admin123)
 INSERT INTO users (company_id, name, email, password, role) VALUES
-(1, 'Administrador', 'admin@petshop.com', '$2b$10$rKZvVxZ5qJ5YqJ5YqJ5YqOxJ5YqJ5YqJ5YqJ5YqJ5YqJ5YqJ5YqJ5Y', 'admin');
+(1, 'Administrador', 'admin@petshop.com', '$2a$10$vI8aWBnW3fID.ZQ4/zo1G.q1lRps.9cGLcZEiGDMVr5yUP1KUOYTa', 'admin');
 
 -- Inserir serviços
 INSERT INTO services (company_id, name, description, price, duration) VALUES
